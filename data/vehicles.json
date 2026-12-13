@@ -1766,7 +1766,7 @@
     "cls": "Plane",
     "garage": "Fort Zancudo Hangar 3499",
     "spot": "",
-    "notes": "Bombs\nMissile\nExplosive MG Rounds",
+    "notes": "Bombs,\nMissile,\nExplosive MG Rounds",
     "modified": true,
     "favorite": false,
     "imani": false,
