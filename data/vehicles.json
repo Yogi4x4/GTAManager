@@ -1809,9 +1809,9 @@
   },
   {
     "type": "plane",
-    "brand": "Cuban",
-    "model": "800",
-    "cls": "",
+    "brand": "",
+    "model": "Cuban 800",
+    "cls": "Plane",
     "garage": "Fort Zancudo Hangar 3499",
     "spot": "",
     "notes": "Bombs",
