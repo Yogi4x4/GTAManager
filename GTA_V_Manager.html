@@ -803,7 +803,7 @@ html:is([data-jmsize="2"], [data-jmsize="3"]) #sec-production .jm-grid.jm-big > 
 /* ======================================================================
    CORE — written once, used by every section
    ====================================================================== */
-const APP_VERSION = "0.57.1";
+const APP_VERSION = "0.58";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // idea 156: letters with marks (Ü, é, ö, ñ, ș…) count as the plain letter when searching or typing a first letter; names keep their marks
@@ -1120,6 +1120,44 @@ function openText(title, html) {
 }
 // one history for the whole of GTA V Manager, newest first (changelog.json, also published as CHANGELOG.md)
 const CHANGELOG = [
+ {
+  "v": "0.58",
+  "date": "2026-12-23",
+  "en": [
+   {
+    "area": "All pages",
+    "items": [
+     "Fix: visitors no longer get the browser's question „Access other apps and services on this device”. The automatic In game check now runs only for the owner's account, on the PC where it is switched on (Settings → Production Manager)."
+    ]
+   },
+   {
+    "area": "Job Manager",
+    "items": [
+     "Change: Kortz Center board like the game: Scope Out is OPTIONAL (5 mandatory preps instead of 6), and bought Extras show PURCHASED.",
+     "Add: Kortz target picked from all 27 paintings, with its value (4 times more on the first sale of the week), or typed by hand; „Secondary targets scoped” under it.",
+    "Fix: on phones, the Kortz target picked from the list is now saved.",
+     "Change: EMP Charges is an empty slot, like in the game, until you photograph the electrical box at the Scope Out; click the slot to see how."
+    ]
+   }
+  ],
+  "ro": [
+   {
+    "area": "Toate paginile",
+    "items": [
+     "Reparat: vizitatorii nu mai primesc întrebarea browserului „Access other apps and services on this device”. Verificarea automată In game merge doar pentru contul proprietarului, pe PC-ul pe care e pornită (Setări → Production Manager)."
+    ]
+   },
+   {
+    "area": "Job Manager",
+    "items": [
+     "Schimbat: panoul Kortz Center ca în joc: Scope Out e la OPTIONAL (5 prep-uri obligatorii în loc de 6), iar Extras cumpărate arată PURCHASED.",
+     "Adăugat: ținta Kortz se alege din toate cele 27 de tablouri, cu valoarea ei (de 4 ori mai mare la prima vânzare a săptămânii), sau se scrie de mână; sub ea, „Secondary targets scoped”.",
+    "Reparat: pe telefon, ținta Kortz aleasă din listă se salvează acum.",
+     "Schimbat: EMP Charges e un loc gol, ca în joc, până fotografiezi cutia electrică la Scope Out; apeși pe locul gol ca să vezi cum."
+    ]
+   }
+  ]
+ },
  {
   "v": "0.57.1",
   "date": "2026-11-20",
@@ -4662,6 +4700,7 @@ i18n({
     setGoBtn: "Open",
     setJmN: "The page of each category: Heists, Contracts, Jobs, Arena Wars.", setJmSize: "Card size", setJmSizeN: "How big the cards are on the category pages. Kept on this device.",
     setJmS0: "Big · 3 in a row (phone 2)", setJmS1: "Medium · 4 in a row (phone 2)", setJmS2: "Small · 5 in a row (phone 3)", setJmS3: "Very small · 6 in a row (phone 3)",
+    setDet: "Automatic In game (this PC)", setDetN: "Asks the detector on this PC if GTA is in a session. Only for this account and this browser; the browser may ask once for permission.",
     noteExport: "Downloads a file with all your Production Manager data.", noteImport: "Loads such a file back (it replaces what is here).",
     noteMenu: "Which categories and businesses show in the list on the left, and in what order.", noteReset: "Deletes all Production Manager data on this character."
   },
@@ -4692,6 +4731,7 @@ i18n({
     setGoBtn: "Deschide",
     setJmN: "Pagina fiecărei categorii: Heists, Contracts, Jobs, Arena Wars.", setJmSize: "Mărimea cardurilor", setJmSizeN: "Cât de mari sunt cardurile pe paginile categoriilor. Se păstrează pe acest dispozitiv.",
     setJmS0: "Mari · 3 pe rând (telefon 2)", setJmS1: "Medii · 4 pe rând (telefon 2)", setJmS2: "Mici · 5 pe rând (telefon 3)", setJmS3: "Foarte mici · 6 pe rând (telefon 3)",
+    setDet: "In game automat (pe acest PC)", setDetN: "Întreabă detectorul de pe acest PC dacă GTA e într-o sesiune. Doar pentru contul acesta și browserul acesta; browserul poate cere o dată permisiunea.",
     noteExport: "Descarcă un fișier cu toate datele din Production Manager.", noteImport: "Încarcă înapoi un astfel de fișier (înlocuiește ce e aici).",
     noteMenu: "Ce categorii și afaceri apar în lista din stânga și în ce ordine.", noteReset: "Șterge toate datele din Production Manager la acest caracter."
   }
@@ -4812,7 +4852,7 @@ const Settings = {
     }
     if (tb === "p_home") return `<p class="lead">${t("setLeadPages")}</p>` + this.group(t("setHomeG"), t("setHomeN"), R(t("setHomeOrd"), t("setHomeOrdN"), this.btn("homeord", t("setReset"))));
     if (tb === "p_vehicles") { const s = this.sec("vehicles"); return `<p class="lead">${t("setLeadPages")}</p>` + this.group("Vehicle Manager", t("setVmN"), "") + this.items((s && s.menu && s.menu()) || [], "vehicles"); }
-    if (tb === "p_production") { const s = this.sec("production"); return `<p class="lead">${t("setLeadPages")}</p>` + this.group("Production Manager", t("setPmN"), "") + this.items(((s && s.menu && s.menu()) || []).filter(x => !x.head), "production"); }
+    if (tb === "p_production") { const s = this.sec("production"); return `<p class="lead">${t("setLeadPages")}</p>` + this.group("Production Manager", t("setPmN"), Detector.mine() ? R(t("setDet"), t("setDetN"), this.sw("det", Detector.on(), t("setDet"))) : "") + this.items(((s && s.menu && s.menu()) || []).filter(x => !x.head), "production"); }
     if (tb === "p_jobs") { const v = JmSize.get(); return `<p class="lead">${t("setLeadPages")}</p>` + this.group("Job Manager", t("setJmN"),
       R(t("setJmSize"), t("setJmSizeN"), `<select data-s="jmsize">${[0, 1, 2, 3].map(i => `<option value="${i}" ${i === v ? "selected" : ""}>${t("setJmS" + i)}</option>`).join("")}</select>`)); }
     if (tb === "p_props") return `<p class="lead">${t("setLeadPages")}</p>` + this.group("Property Manager", t("setPrN"),
@@ -4858,6 +4898,7 @@ const Settings = {
       case "bgall": Bg.cfg.all = !Bg.cfg.all; Bg.save(); Bg.place(); re(); break;
       case "bgevery": Bg.cfg.every = +el.value; Bg.save(); Bg.show(); re(); break;
       case "opreset": CardOp.set(null); re(); break;
+      case "det": Detector.set(!Detector.on()); re(); break;
       case "jmsize": JmSize.set(+el.value); re(); break;
       case "sound": Notes.sound = !Notes.sound; LS.set("gtaSound", Notes.sound ? "1" : "0"); if (Notes.sound) Notes.chime("info"); re(); break;
       case "test": { const was = Notes.sound; Notes.sound = true; Notes.chime("warn"); Notes.sound = was; break; }
@@ -4873,6 +4914,15 @@ const Settings = {
       case "prdef": this.onPage("props", () => { const s = SECTIONS.production; s && s.prResetLayout && s.prResetLayout(); }); break;
     }
   }
+};
+
+/* idea 175: who may talk to the In game detector on the PC (http://127.0.0.1:47123). Only the original's owner, logged in, and only in a
+   browser where it is switched on; "gtaAutoTip" = the helper has already answered in this browser (0.56+), so Mihai's PC keeps working by itself. */
+const Detector = {
+  raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  mine() { return Auth.on && Update.isOriginal(Auth.get()); },
+  on() { return this.mine() && (this.raw("gtaDetector") ?? (this.raw("gtaAutoTip") ? "1" : "0")) === "1"; },
+  set(v) { try { localStorage.setItem("gtaDetector", v ? "1" : "0"); } catch (e) {} Bus.emit("detector"); }
 };
 </script>
 
@@ -8517,7 +8567,7 @@ Section({
 #sec-production .bd-x {position: absolute; right: 8px; top: 4px; border: 0; background: none; font: 700 24px/1 system-ui; color: #6b5d00; cursor: pointer;}
 #sec-production .bd-done {display: inline-flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer;}
 #sec-production .bd-done input, #sec-production .bd-c input[type=checkbox] {width: 20px; height: 20px; accent-color: #e0a12a;}
-#sec-production .bd-hero {position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 10px;}
+#sec-production .bd-hero {position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 10px; background: #1b2129;}
 #sec-production .bd-hero > img {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.35);}
 #sec-production .bd-hero .bd-target {position: relative; color: #fff; padding: 14px 12px; font-family: system-ui;}
 #sec-production .bd-hero .bd-th {border-color: #fff; font-size: 13px; letter-spacing: .12em;}
@@ -8566,11 +8616,25 @@ Section({
 #sec-production .bd-a .bd-pic {aspect-ratio: auto; height: 112px;}
 #sec-production .bd-a .bd-req .bd-pic {height: 128px;}
 #sec-production .bd-a .bd-optrow .bd-pic {height: 92px;}
-#sec-production .bd-a .bd-photo.sm .bd-pic {height: 58px;}
+#sec-production .bd-a .bd-photo.sm .bd-pic {height: 58px; aspect-ratio: auto;}
 #sec-production .bd-a .bd-frame img {aspect-ratio: auto; height: 228px;}
 #sec-production .bd-a .bd-frame {width: 200px;}
 #sec-production .bd-a .bd-top {grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1.2fr);}
 #sec-production .bd-a .bd-band {margin: 10px 0 8px;}
+#sec-production .bd-canvas {height: 228px; display: grid; place-items: center; padding: 14px; box-sizing: border-box; text-align: center; background: linear-gradient(150deg, #efe6d2, #d9c9a6); color: #5b4a2c; font-weight: 700; font-size: 21px; line-height: 1.2;}
+#sec-production .bd-sec {display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink);}
+#sec-production .bd-sec input, #sec-production .bd-other input {font: 700 15px "Kalam", cursive; color: inherit; background: transparent; border: 0; border-bottom: 2px dashed currentColor; padding: 0 2px; width: 104px; min-width: 0;}
+#sec-production .bd-other {display: flex; gap: 8px; justify-content: center; margin: 4px 0;}
+#sec-production .bd-other input:first-child {width: 160px;}
+#sec-production .bd-bought {text-align: center; color: #17803a; font-weight: 700; font-size: 13.5px; letter-spacing: .04em; line-height: 1.1;}
+#sec-production .bd-empty {border: 2px dashed #9aa3b5; border-radius: 4px; height: 102px; color: #9aa3b5;}
+#sec-production .bd-empty svg {width: 100%; height: 100%; display: block;}
+#sec-production .bd-empty path {stroke: currentColor; stroke-width: 3; fill: none; vector-effect: non-scaling-stroke;}
+#sec-production .bd-empty:hover {color: var(--ink); border-color: var(--ink);}
+#sec-production .bd-hero .bd-sec {color: #fff; font-family: system-ui; margin: 4px 0;}
+#sec-production .bd-hero .bd-sec input, #sec-production .bd-hero .bd-other input {font: 600 15px system-ui;}
+#sec-production .bd-lk {width: 20px; text-align: center; color: var(--muted); font-weight: 800;}
+#sec-production .bd-li .bd-bought {margin-left: auto; color: #3ecf73;}
 #sec-production .trk-main {display: grid; gap: 12px;}
 #sec-production .trk-stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px;}
 #sec-production .trk-stats > div {background: color-mix(in srgb, var(--panel) 60%, #000 10%); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: center;}
@@ -10010,12 +10074,16 @@ const BOARDS = {
       ["glass", "Glass Cutter", "o_glass", ["Opens the glass cases with secondary targets.", "Deschide vitrinele cu ținte secundare."], [["Upload the OG (Prix Luxury AI Concierge) to KnoWay's servers to find the cutter.", "Clear the gang safe house and take the Glass Cutter."], ["Urci OG (Prix Luxury AI Concierge) pe serverele KnoWay ca să afli unde e.", "Cureți ascunzătoarea bandei și iei Glass Cutter-ul."]]],
       ["drills", "Power Drills", "o_drills", ["Opens the lockboxes in the vault.", "Deschide casetele din seif."], [["Go to the construction site Raf marks (stealth or loud).", "Take the drills from one of the rooms and deliver them."], ["Mergi pe șantierul marcat de Raf (stealth sau pe zgomot).", "Iei bormașinile dintr-una din camere și le livrezi."]]],
       ["emp", "EMP Charges", "o_emp", ["Cuts the power in the finale (use the night vision of Tactical Equipment).", "Taie curentul în finală (folosește vederea de noapte de la Tactical Equipment)."], [["Get into the Mobile Operations Center Raf marks and clear the agents.", "Take the EMP charges and the Bravado Rumpo Custom parked outside.", "Lose the pursuers and park the van in front of the Kortz Center."], ["Intri în Mobile Operations Center marcat de Raf și elimini agenții.", "Iei încărcăturile EMP și duba Bravado Rumpo Custom de afară.", "Scapi de urmăritori și parchezi duba în fața Kortz Center."]]]],
-    extras: [["keypad", "Vault Keypad", "x_keypad", ["Planning-board upgrade to practise cracking the vault keypad.", "Upgrade pe panou ca să exersezi spargerea tastaturii seifului."]],
+    extras: [["keypad", "Vault Keypad", "x_keypad", ["GTA$450,000: a copy of the keypad in the Mansion, to practise cracking the vault.", "450.000 $: o copie a tastaturii în Mansion, ca să exersezi spargerea seifului."]],
              ["avion", "Advanced Avionics", "x_avion", ["GTA$1,200,000: better handling for the Annihilator Stealth, so Pernell Moss loses the cops more easily. Only with the Annihilator.", "1.200.000 $: Annihilator Stealth se manevrează mai bine, Pernell Moss scapă mai ușor de poliție. Doar cu Annihilator."]]],
     // the primary target: the first run is always La Dernière Débauche (must be sold); then it changes every week.
-    // known values: [first sale after the Thursday reset, later sales that week]
+    // idea 174 (23.12.2026): every primary target with its normal value (gta.wiki "Scope Out Kortz Center"); the first sale after the
+    // Thursday reset pays 4 times that. Checked with Mihai's board: Hare Oneself Think $1,218,000 = 4 × 304,500.
     first: "La Dernière Débauche",
-    values: { "la derniere debauche": [1925000, 481250], "mi o melee": [1268000, 317000] }
+    targets: [["La Dernière Débauche", 481250], ["Hare Oneself Think", 304500], ["The Downfall of Rome", 305000], ["Brother Brother", 305500], ["A Cast of Characters", 306000], ["Gone To Seed", 306500], ["True Love", 307000], ["Breathless", 307500], ["Consumato", 308000], ["I Hear Voices", 308500], ["Winter, Nowhere in Particular", 309000], ["The Girl With the Pearl Necklace", 309500], ["Chat on Fruit", 310000], ["Pumpkin", 310500], ["Twindifference", 311000], ["Stacks Study V", 311500], ["I, Fruit", 312000], ["To Beat About the Bush", 312500], ["In Excess of Success", 313000], ["Juiced", 313500], ["A Winding Road Home", 314000], ["Teckels", 314500], ["Trust", 315000], ["Until Death", 315500], ["What Are Melons?", 316000], ["Mi O Melee", 317000], ["The Outcome of Endeavour", 365000]],
+    // idea 174: optional prep that stays an empty slot (X) on the board, like in the game, until its point of interest is photographed
+    optLock: { emp: ["Photograph the electrical box outside, on the way up to the roof (Scope Out), and send the picture to Raf. EMP Charges then shows up here. You can launch the Scope Out again from the board at any time.",
+      "Fotografiezi cutia electrică de afară, pe drumul spre acoperiș (la Scope Out), și îi trimiți poza lui Raf. Apoi EMP Charges apare aici. Scope Out se poate porni din nou oricând, de la panou."] }
   }
 };
 
@@ -11969,7 +12037,8 @@ function opStepsHtml(id, part, live) {
 /* ---------- idea 158 (Mihai, 09.11.2026): heist planning boards, like the board in the game ----------
    PC: a white board (entry points, target, TODO / optional, required prep work with ‹ › to change the method, optional prep, extras, START);
    phones: the same as steps from top to bottom. Clicking a picture opens a note with the mission (name, steps, tip).
-   S.boards[id] = { sc, pick: { cat: method }, done: { method: 1 }, opt: {}, ex: {}, first, bonus (week of the used bonus), target, kept: [], runs } */
+   S.boards[id] = { sc, pick: { cat: method }, done: { method: 1 }, opt: {}, ex: {}, first, bonus (week of the used bonus), target, kept: [], runs,
+   idea 174: other (typed target) + tval, sec (secondary targets scoped), seen {emp} (hidden optional prep found) } */
 const bdSt = id => { const b = S.boards || (S.boards = {}); return b[id] || (b[id] = { sc: 0, ent: {}, pick: {}, done: {}, opt: {}, ex: {}, first: 0, bonus: "", target: "", kept: [], runs: 0 }); };
 const bdGet = id => { const b = (S.boards && S.boards[id]) || { sc: 0, pick: {}, done: {}, opt: {}, ex: {}, first: 0, bonus: "", target: "", kept: [], runs: 0 }; if (!b.ent) b.ent = {}; return b; };
 const bdUI = { note: null, fin: false };
@@ -11984,10 +12053,10 @@ function gtaWeekKey(now = new Date()) {
 }
 const bdPickOf = (B, st, c) => c.m.find(m => m[0] === st.pick[c.id]) || c.m[0];
 const bdImg = (B, key) => !key ? "" : (window.BD_IMG && window.BD_IMG[key]) || (typeof BD_SVG !== "undefined" && BD_SVG[key]) || "";
-function bdProg(id) {   // [done, needed] of the mandatory work (scope + one per category + equipment)
+function bdProg(id) {   // [done, needed] of the mandatory work (one per category + equipment); idea 174: the Scope Out is OPTIONAL in the game
   const B = BOARDS[id], st = bdGet(id);
-  const need = 1 + B.cats.length + B.equip.length;
-  const got = (st.sc ? 1 : 0) + B.cats.filter(c => st.done[bdPickOf(B, st, c)[0]]).length + B.equip.filter(e => st.done[e[0]]).length;
+  const need = B.cats.length + B.equip.length;
+  const got = B.cats.filter(c => st.done[bdPickOf(B, st, c)[0]]).length + B.equip.filter(e => st.done[e[0]]).length;
   return [got, need];
 }
 function bdWeekTargets() {
@@ -11997,13 +12066,21 @@ function bdWeekTargets() {
 }
 function bdTarget(id) {
   const B = BOARDS[id], st = bdGet(id), w = OpsWeek.data;
+  if (st.other) return { name: st.target, other: true };
+  if (st.target) return { name: st.target };
   if (!st.first) return { name: B.first, firstRun: true };
-  return { name: st.target || (w && w.kortzLock) || bdWeekTargets()[0] || "", lock: w && w.kortzLock };
+  return { name: (w && w.kortzLock) || "", lock: w && w.kortzLock };
 }
-function bdValue(id, name) {
-  const v = BOARDS[id].values[fold(name).replace(/[^a-z0-9 ]/g, "").trim()];
-  return v || null;
+// idea 174: the target list has every painting; a name from the weekly post is matched without accents and punctuation
+const bdKey = s => fold(s).replace(/[^a-z0-9 ]/g, "").trim();
+const bdKnown = (id, name) => BOARDS[id].targets.find(x => bdKey(x[0]) === bdKey(name)) || null;
+function bdValue(id, name) {   // [first sale after the Thursday reset, later sales]
+  const x = name && bdKnown(id, name);
+  return x ? [x[1] * 4, x[1]] : null;
 }
+// an optional prep still hidden on the board (empty slot) until its point of interest is photographed
+const bdLocked = (B, st, key) => !!(B.optLock && B.optLock[key]) && !(st.seen && st.seen[key]) && !st.opt[key];
+const bdDigits = s => +String(s).replace(/[^0-9]/g, "") || 0;
 // the note: one mission (what it gives, the steps, a tip, done)
 function bdNoteHtml(id, kind, key, phone) {
   const B = BOARDS[id], st = bdGet(id);
@@ -12014,6 +12091,12 @@ function bdNoteHtml(id, kind, key, phone) {
   else if (kind === "o") { item = B.opt.find(x => x[0] === key); sub = "Optional prep work"; chk = "o:" + key; }
   else if (kind === "x") { item = B.extras.find(x => x[0] === key); sub = "Extras"; chk = "x:" + key; }
   if (!item) return "";
+  const lockTxt = kind === "o" && B.optLock && B.optLock[key], locked = lockTxt && bdLocked(B, st, key);
+  const seenBox = lockTxt && !st.opt[key] ? `<label class="bd-done"><input type="checkbox" data-bd-chk="u:${key}" ${locked ? "" : "checked"}> ${lang === "ro" ? "Găsit la Scope Out (arată-l pe panou)" : "Scoped (show it on the board)"}</label>` : "";
+  if (locked) return `<div class="bd-note${phone ? " ph" : ""}" role="dialog" aria-label="${escapeHtml(item[1])}">
+    ${phone ? "" : `<button type="button" class="bd-x" data-bd-close aria-label="${t("close")}">×</button>`}
+    <h4>${lang === "ro" ? "Loc gol" : "Empty slot"}: ${escapeHtml(item[1])}</h4><small>${escapeHtml(sub)}</small>
+    <p class="bd-gives">${escapeHtml(BDL(item[3]))}</p><p>${escapeHtml(BDL(lockTxt))}</p>${seenBox}</div>`;
   const done = kind === "s" ? st.sc : kind === "o" ? st.opt[key] : kind === "x" ? st.ex[key] : st.done[item[0]];
   const steps = item[4] ? BDL(item[4]) : [];
   const tip = item[5] && BDL(item[5]);
@@ -12026,20 +12109,28 @@ function bdNoteHtml(id, kind, key, phone) {
     ${noEnt ? `<p class="bd-warn">⚠ ${lang === "ro" ? "Intrarea " + escapeHtml(entry[1]) + " nu e bifată ca găsită la Scope Out: în joc metoda apare după ce o fotografiezi." : "The " + escapeHtml(entry[1]) + " is not ticked as scoped: in the game this method appears once you photograph it."}</p>` : ""}
     ${steps.length ? `<ol>${steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol>` : ""}
     ${tip ? `<p><b>${lang === "ro" ? "Sfat" : "Tip"}:</b> ${escapeHtml(tip)}</p>` : ""}
-    <label class="bd-done"><input type="checkbox" data-bd-chk="${chk}" ${done ? "checked" : ""}> ${lang === "ro" ? "Făcut" : "Done"}</label></div>`;
+    <label class="bd-done"><input type="checkbox" data-bd-chk="${chk}" ${done ? "checked" : ""}> ${kind === "x" ? (lang === "ro" ? "Cumpărat" : "Purchased") : lang === "ro" ? "Făcut" : "Done"}</label>${seenBox}</div>`;
 }
 function bdTargetHtml(id, phone) {
-  const B = BOARDS[id], st = bdGet(id), tg = bdTarget(id), wk = gtaWeekKey(), bonusFree = st.bonus !== wk;
+  const B = BOARDS[id], st = bdGet(id), tg = bdTarget(id), wk = gtaWeekKey(), bonusFree = st.bonus !== wk, w0 = OpsWeek.data;
   const v = tg.name ? bdValue(id, tg.name) : null, L = (en, ro) => lang === "ro" ? ro : en;
-  const opts = [...new Set([...(tg.lock ? [tg.lock] : []), ...bdWeekTargets(), "Mi O Melee"])];
-  const pick = tg.firstRun ? `<p class="bd-tsub">${L("First run: must be sold to Mr. Faber.", "Prima rulare: se vinde obligatoriu lui Mr. Faber.")}</p>`
-    : `<select data-bd-target aria-label="${L("Primary target", "Ținta principală")}">${opts.map(o => `<option ${o === tg.name ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}</select>
-       ${tg.lock && tg.lock === tg.name ? `<p class="bd-tsub">${L("This week's event: locked in for your first run.", "Evenimentul săptămânii: garantat la prima rulare.")}</p>` : ""}`;
+  // idea 174: this week's paintings first (when the weekly post has them), then all of them; "Other…" = type the name and the value
+  const canon = n => (bdKnown(id, n) || [n])[0], week = [...new Set([...(w0 && w0.kortzLock ? [w0.kortzLock] : []), ...bdWeekTargets()].map(canon))];
+  const rest = B.targets.map(x => x[0]).filter(n => !week.includes(n)).sort((a, b) => a.localeCompare(b));
+  const cur = tg.other ? "" : canon(tg.name), opt = n => `<option ${n === cur ? "selected" : ""}>${escapeHtml(n)}</option>`;
+  const pick = `<select data-bd-target aria-label="${L("Primary target", "Ținta principală")}">${cur || tg.other ? "" : `<option value="" selected>${L("Pick the target…", "Alege ținta…")}</option>`}
+      ${week.length ? `<optgroup label="${L("This week", "Săptămâna asta")}">${week.map(opt).join("")}</optgroup><optgroup label="${L("All paintings", "Toate tablourile")}">${rest.map(opt).join("")}</optgroup>` : rest.map(opt).join("")}
+      <option value="?" ${tg.other ? "selected" : ""}>${L("Other…", "Alta…")}</option></select>`
+    + (tg.other ? `<div class="bd-other"><input data-bd-oname maxlength="60" value="${escapeHtml(st.target)}" placeholder="${L("name on the board", "numele de pe panou")}" aria-label="${L("Target name", "Numele țintei")}"><input data-bd-oval inputmode="numeric" value="${st.tval ? money(st.tval) : ""}" placeholder="$" aria-label="${L("Target value", "Valoarea țintei")}"></div>` : "")
+    + (tg.firstRun ? `<p class="bd-tsub">${L("First run: must be sold to Mr. Faber. Already done? Pick the painting from your board.", "Prima rulare: se vinde obligatoriu lui Mr. Faber. Ai făcut-o deja? Alege tabloul de pe panoul tău.")}</p>`
+      : tg.lock && tg.lock === tg.name ? `<p class="bd-tsub">${L("This week's event: locked in for your first run.", "Evenimentul săptămânii: garantat la prima rulare.")}</p>` : "");
+  const val = tg.other ? st.tval : v ? (bonusFree ? v[0] : v[1]) : 0, own = cur === B.first;
   return `<div class="bd-target">
     <div class="bd-th">TARGET</div>
-    ${phone ? "" : `<div class="bd-frame"><img src="${bdImg(B, "target")}" alt=""></div>`}
+    ${phone ? "" : `<div class="bd-frame">${own ? `<img src="${bdImg(B, "target")}" alt="">` : `<div class="bd-canvas"><span>${escapeHtml(tg.name || "?")}</span></div>`}</div>`}
     <div class="bd-tname">${escapeHtml(tg.name || L("Pick the target", "Alege ținta"))}</div>${pick}
-    <div class="bd-money">${v ? money(bonusFree ? v[0] : v[1]) : `<small>${L("value: see the board in the game", "valoarea: o vezi pe panoul din joc")}</small>`}</div>
+    <div class="bd-money">${val ? money(val) : `<small>${L("value: see the board in the game", "valoarea: o vezi pe panoul din joc")}</small>`}</div>
+    <label class="bd-sec">Secondary targets scoped <input data-bd-sec inputmode="numeric" value="${st.sec ? money(st.sec) : ""}" placeholder="$ …" title="${L("Type the total from the board in the game", "Scrie totalul de pe panoul din joc")}"></label>
     <div class="bd-bonus ${bonusFree ? "on" : ""}">${bonusFree ? L("✓ This week's bonus is free (first sale ×4)", "✓ Bonusul săptămânii e liber (prima vânzare ×4)") : L("Bonus used this week · back on Thursday", "Bonusul folosit săptămâna asta · revine joi")}</div>
     ${st.kept.length ? `<div class="bd-kept">${L("Kept in the Mansion", "Păstrate în Mansion")} ${st.kept.length}/4: ${st.kept.map(escapeHtml).join(", ")}</div>` : ""}</div>`;
 }
@@ -12066,10 +12157,11 @@ function boardHtml(id) {
       <label class="bd-cap">${box(st.ent[eid], "n:" + eid)} ${escapeHtml(name)}</label>
       <div class="bd-ent-g">${escapeHtml(B.cats[0].m.find(m => m[0] === gear)[1])}${gearDone.includes(gear) ? " ✓" : ""}</div></div>`).join("");
   const nEnt = B.entries.filter(e => st.ent[e[0]]).length;
-  const todo = [[B.scope.name + ` (${nEnt}/${B.entries.length} ${L("entries", "intrări")})`, st.sc, "s:"], ...B.cats.map(c => { const m = bdPickOf(B, st, c); return [c.name + ": " + m[1], st.done[m[0]], "m:" + m[0]]; }), ...B.equip.map(e => [e[1], st.done[e[0]], "m:" + e[0]])]
+  const todo = [...B.cats.map(c => { const m = bdPickOf(B, st, c); return [c.name + ": " + m[1], st.done[m[0]], "m:" + m[0]]; }), ...B.equip.map(e => [e[1], st.done[e[0]], "m:" + e[0]])]
     .map(([n, on, a]) => `<label>${escapeHtml(n)} ${box(on, a)}</label>`).join("");
-  const optList = B.opt.map(o => `<label>${escapeHtml(o[1])} ${box(st.opt[o[0]], "o:" + o[0])}</label>`).join("");
-  const extras = B.extras.map(x => `<div class="bd-ex"><button type="button" class="bd-hit" data-bd-note="x:${x[0]}">${photo(bdImg(B, x[2]), x[1], "r", "sm")}</button><label class="bd-cap">${box(st.ex[x[0]], "x:" + x[0])} ${escapeHtml(x[1])}</label></div>`).join("");
+  const shown = B.opt.filter(o => !bdLocked(B, st, o[0]));
+  const optList = `<label>${escapeHtml(B.scope.name)} (${nEnt}/${B.entries.length}) ${box(st.sc, "s:")}</label>` + shown.map(o => `<label>${escapeHtml(o[1])} ${box(st.opt[o[0]], "o:" + o[0])}</label>`).join("");
+  const extras = B.extras.map(x => `<div class="bd-ex"><button type="button" class="bd-hit" data-bd-note="x:${x[0]}">${photo(bdImg(B, x[2]), x[1], "r", "sm")}</button><label class="bd-cap">${box(st.ex[x[0]], "x:" + x[0])} ${escapeHtml(x[1])}</label>${st.ex[x[0]] ? `<div class="bd-bought">PURCHASED</div>` : ""}</div>`).join("");
   const cats = B.cats.map(c => { const m = bdPickOf(B, st, c), i = c.m.indexOf(m);
     return `<div class="bd-cat"><div class="bd-h">${escapeHtml(c.name)}</div><div class="bd-sw">
       <button type="button" class="bd-arr" data-bd-cyc="${c.id}:-1" aria-label="${L("previous", "înapoi")}">‹</button>
@@ -12078,7 +12170,7 @@ function boardHtml(id) {
       <label class="bd-cap">${box(st.done[m[0]], "m:" + m[0])} ${escapeHtml(m[1])}</label><div class="bd-dots">${c.m.map((x, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div></div>`; }).join("");
   const equip = B.equip.map(e => `<div class="bd-cat"><div class="bd-h ${e === B.equip[0] ? "" : "hid"}">Equipment</div><button type="button" class="bd-hit eq" data-bd-note="e:${e[0]}">${photo(bdImg(B, e[2]), e[1], "y")}${bdImg(B, e[2]) ? "" : `<span class="bd-star">✱</span>`}</button>
       <label class="bd-cap">${box(st.done[e[0]], "m:" + e[0])} ${escapeHtml(e[1])}</label></div>`).join("");
-  const opt = B.opt.map(o => `<div class="bd-opt"><button type="button" class="bd-hit" data-bd-note="o:${o[0]}">${photo(bdImg(B, o[2]), o[1], "b")}</button><label class="bd-cap">${box(st.opt[o[0]], "o:" + o[0])} ${escapeHtml(o[1])}</label></div>`).join("");
+  const opt = B.opt.map(o => bdLocked(B, st, o[0]) ? `<div class="bd-opt"><button type="button" class="bd-hit bd-empty" data-bd-note="o:${o[0]}" title="${L("Empty slot: click to see how it unlocks", "Loc gol: apasă ca să vezi cum se deblochează")}" aria-label="${L("Empty slot", "Loc gol")}"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M6 6 94 54M94 6 6 54"/></svg></button></div>` : `<div class="bd-opt"><button type="button" class="bd-hit" data-bd-note="o:${o[0]}">${photo(bdImg(B, o[2]), o[1], "b")}</button><label class="bd-cap">${box(st.opt[o[0]], "o:" + o[0])} ${escapeHtml(o[1])}</label></div>`).join("");
   const note = bdUI.note && bdUI.note.id === id ? bdNoteHtml(id, bdUI.note.kind, bdUI.note.key) : "";
   const pc = `<div class="bd-a"><div class="bd-top">
       <div><div class="bd-h c">Entry points scoped</div><div class="bd-ents">${entries}</div>
@@ -12095,14 +12187,14 @@ function boardHtml(id) {
     return `<h5>${escapeHtml(c.name)} · ${L("pick one", "alege una")}</h5><div class="bd-row">${c.m.map(x => `<button type="button" class="bd-m ${x === m ? "on" : ""}" data-bd-pick="${c.id}:${x[0]}">
       <span class="bd-mpic">${bdImg(B, x[2]) ? `<img src="${bdImg(B, x[2])}" alt="" loading="lazy">` : ""}</span><span>${st.done[x[0]] ? "✓ " : ""}${escapeHtml(x[1])}</span></button>`).join("")}</div>${det("m", c.id)}`; }).join("");
   const peq = B.equip.map(e => `<details class="bd-li"><summary>${box(st.done[e[0]], "m:" + e[0])} ${escapeHtml(e[1])}</summary>${det("e", e[0])}</details>`).join("");
-  const popt = B.opt.map(o => `<details class="bd-li"><summary>${box(st.opt[o[0]], "o:" + o[0])} ${escapeHtml(o[1])}</summary>${det("o", o[0])}</details>`).join("");
-  const pex = B.extras.map(x => `<details class="bd-li"><summary>${box(st.ex[x[0]], "x:" + x[0])} ${escapeHtml(x[1])}</summary>${det("x", x[0])}</details>`).join("");
+  const popt = B.opt.map(o => bdLocked(B, st, o[0]) ? `<details class="bd-li"><summary><span class="bd-lk">✕</span> <span class="muted">${L("Empty slot", "Loc gol")}</span></summary>${det("o", o[0])}</details>` : `<details class="bd-li"><summary>${box(st.opt[o[0]], "o:" + o[0])} ${escapeHtml(o[1])}</summary>${det("o", o[0])}</details>`).join("");
+  const pex = B.extras.map(x => `<details class="bd-li"><summary>${box(st.ex[x[0]], "x:" + x[0])} ${escapeHtml(x[1])}${st.ex[x[0]] ? ` <small class="bd-bought">PURCHASED</small>` : ""}</summary>${det("x", x[0])}</details>`).join("");
   const nOpt = B.opt.filter(o => st.opt[o[0]]).length;
   const phone = `<div class="bd-c">
-    <div class="bd-hero"><img src="${bdImg(B, "target")}" alt="">${bdTargetHtml(id, true)}</div>
-    <details class="bd-step" ${st.sc ? "" : "open"}><summary><span class="bd-n ${st.sc ? "ok" : ""}">${st.sc ? "✓" : "1"}</span>1 · ${escapeHtml(B.scope.name)}<small>${nEnt} / ${B.entries.length} ${L("entries", "intrări")}</small></summary>${det("s", "")}<div class="bd-in"><h5>Entry points scoped</h5>${B.entries.map(([eid, name, img, gear]) => `<label class="bd-li bd-entli">${box(st.ent[eid], "n:" + eid)} ${escapeHtml(name)} <small>${escapeHtml(B.cats[0].m.find(m => m[0] === gear)[1])}</small></label>`).join("")}</div></details>
-    <details class="bd-step" ${st.sc && a < b ? "open" : ""}><summary><span class="bd-n">2</span>2 · ${L("Required prep work", "Prep-uri obligatorii")}<small>${Math.max(0, a - (st.sc ? 1 : 0))} / ${b - 1}</small></summary><div class="bd-in">${pcats}<h5>Equipment · ${L("both", "amândouă")}</h5>${peq}</div></details>
-    <details class="bd-step"><summary><span class="bd-n">3</span>3 · ${L("Optional prep work", "Prep-uri opționale")}<small>${nOpt} / ${B.opt.length}</small></summary><div class="bd-in">${popt}<h5>Extras</h5>${pex}</div></details>
+    <div class="bd-hero">${bdKey(bdTarget(id).name) === bdKey(B.first) ? `<img src="${bdImg(B, "target")}" alt="">` : ""}${bdTargetHtml(id, true)}</div>
+    <details class="bd-step" ${st.sc ? "" : "open"}><summary><span class="bd-n ${st.sc ? "ok" : ""}">${st.sc ? "✓" : "1"}</span>1 · ${escapeHtml(B.scope.name)}<small>${L("optional", "opțional")} · ${nEnt} / ${B.entries.length} ${L("entries", "intrări")}</small></summary>${det("s", "")}<div class="bd-in"><h5>Entry points scoped</h5>${B.entries.map(([eid, name, img, gear]) => `<label class="bd-li bd-entli">${box(st.ent[eid], "n:" + eid)} ${escapeHtml(name)} <small>${escapeHtml(B.cats[0].m.find(m => m[0] === gear)[1])}</small></label>`).join("")}</div></details>
+    <details class="bd-step" ${a < b ? "open" : ""}><summary><span class="bd-n">2</span>2 · ${L("Required prep work", "Prep-uri obligatorii")}<small>${a} / ${b}</small></summary><div class="bd-in">${pcats}<h5>Equipment · ${L("both", "amândouă")}</h5>${peq}</div></details>
+    <details class="bd-step"><summary><span class="bd-n">3</span>3 · ${L("Optional prep work", "Prep-uri opționale")}<small>${nOpt} / ${shown.length}</small></summary><div class="bd-in">${popt}<h5>Extras</h5>${pex}</div></details>
     <div class="bd-step fin"><div class="bd-sum"><span class="bd-n">4</span>4 · ${L("Finale", "Finala")}</div><div class="bd-in">${bdStartHtml(id)}</div></div></div>`;
   return `<div class="bd" data-bd="${id}">${pc}${phone}</div>`;
 }
@@ -12133,16 +12225,26 @@ function bindBoard(root, id) {
   root.querySelectorAll("[data-bd-close]").forEach(b => b.onclick = () => { bdUI.note = null; redraw(false); });
   root.querySelectorAll("[data-bd-chk]").forEach(c => { c.onclick = e => e.stopPropagation(); c.onchange = () => {
     const st = bdSt(id), [kind, key] = c.dataset.bdChk.split(":");
-    if (kind === "n") st.ent[key] = c.checked ? 1 : 0; else if (kind === "s") st.sc = c.checked ? 1 : 0; else if (kind === "m") st.done[key] = c.checked ? 1 : 0; else if (kind === "o") st.opt[key] = c.checked ? 1 : 0; else if (kind === "x") st.ex[key] = c.checked ? 1 : 0;
+    if (kind === "n") st.ent[key] = c.checked ? 1 : 0; else if (kind === "s") st.sc = c.checked ? 1 : 0; else if (kind === "m") st.done[key] = c.checked ? 1 : 0; else if (kind === "o") st.opt[key] = c.checked ? 1 : 0; else if (kind === "x") st.ex[key] = c.checked ? 1 : 0; else if (kind === "u") (st.seen || (st.seen = {}))[key] = c.checked ? 1 : 0;
     redraw(true); }; });
-  const sel = root.querySelector("[data-bd-target]"); if (sel) sel.onchange = () => { bdSt(id).target = sel.value; redraw(true); };
+  root.querySelectorAll("[data-bd-target]").forEach(sel => sel.onchange = () => {   // both layouts (before 0.58 only the PC one was bound)
+
+    const st = bdSt(id), v = sel.value; st.tval = 0;
+    if (v === "?") { st.other = 1; st.target = ""; } else { st.other = 0; st.target = v; }
+    if (v && v !== B.first) st.first = 1;   // another painting on the board = the first run is behind you
+    else if (!st.first) st.target = "";     // still the first run
+    redraw(true); });
+  const inp = (q, fn) => root.querySelectorAll(q).forEach(i => { i.onchange = () => { fn(bdSt(id), i.value); redraw(true); }; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; });
+  inp("[data-bd-oname]", (st, v) => { st.target = v.trim(); });
+  inp("[data-bd-oval]", (st, v) => { st.tval = bdDigits(v); });
+  inp("[data-bd-sec]", (st, v) => { st.sec = bdDigits(v); });
   root.querySelectorAll("[data-bd-start]").forEach(b => b.onclick = () => { const [a, n] = bdProg(id); if (a < n) { toast(lang === "ro" ? "Întâi prep-urile obligatorii." : "Do the mandatory prep work first."); return; } bdUI.fin = true; redraw(false); });
   root.querySelectorAll("[data-bd-fin]").forEach(b => b.onclick = () => {
     const how = b.dataset.bdFin; bdUI.fin = false;
     if (how === "cancel") return redraw(false);
     const st = bdSt(id), before = JSON.stringify(st), tg = bdTarget(id);
     st.runs++; st.bonus = gtaWeekKey(); if (!st.first) st.first = 1; else if (how === "kept" && tg.name && st.kept.length < 4) st.kept.push(tg.name);
-    st.done = {}; st.opt = {}; st.target = "";   // like in the game: the prep work starts over after the finale (scope, extras and your picks stay)
+    st.done = {}; st.opt = {}; st.target = ""; st.other = 0; st.tval = 0; st.sec = 0;   // like in the game: the prep work starts over after the finale (scope, extras and your picks stay)
     redraw(true);
     toast(lang === "ro" ? "Finala trecută. Prep-urile încep din nou." : "Finale recorded. The prep work starts over.", { label: t("undo"), run: () => { S.boards[id] = JSON.parse(before); redraw(true); } });
   });
@@ -16239,7 +16341,10 @@ function autoTip() {
   d.querySelectorAll("[data-close]").forEach(b => b.onclick = () => { d.close(); d.remove(); });
   document.body.appendChild(d); d.showModal();
 }
+/* idea 175 (Mihai, 23.12.2026): Chrome asks "Access other apps and services on this device" as soon as a page calls 127.0.0.1, so the
+   helper is asked only where Detector.on() (settings.js): the owner's login on the original page + switched on on this PC. Nobody else ever sees it. */
 async function autoPoll() {
+  if (!Detector.on()) { if (AUTO.ok || AUTO.wait) { AUTO.ok = false; AUTO.sess = null; AUTO.hold = 0; AUTO.wait = 0; AUTO.fails = 0; renderLive(); } return; }
   let r = null;
   try { const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 2500); const res = await fetch("http://127.0.0.1:47123/status", { cache: "no-store", signal: ctl.signal }); clearTimeout(to); r = await res.json(); } catch (e) {}
   if (!r || !r.ok) { AUTO.fails++; if (AUTO.ok && AUTO.fails >= 3) { AUTO.ok = false; AUTO.hold = 0; AUTO.sess = null; renderLive(); } return; }
@@ -16265,6 +16370,7 @@ async function autoPoll() {
   renderLive();
 }
 setInterval(autoPoll, 10000); setTimeout(autoPoll, 1500);
+Bus.on("detector", autoPoll); Bus.on("auth", autoPoll);
 ingameEl.onclick = toggleInGame;
 ingameEl.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleInGame(); } };
 document.addEventListener("keydown", e => {

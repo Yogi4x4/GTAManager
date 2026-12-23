@@ -2,6 +2,15 @@
 
 * * *
 
+### v0.58 (2026-12-23)
+* All pages:
+  * Fix: visitors no longer get the browser's question „Access other apps and services on this device”. The automatic In game check now runs only for the owner's account, on the PC where it is switched on (Settings → Production Manager).
+* Job Manager:
+  * Change: Kortz Center board like the game: Scope Out is OPTIONAL (5 mandatory preps instead of 6), and bought Extras show PURCHASED.
+  * Add: Kortz target picked from all 27 paintings, with its value (4 times more on the first sale of the week), or typed by hand; „Secondary targets scoped” under it.
+  * Fix: on phones, the Kortz target picked from the list is now saved.
+  * Change: EMP Charges is an empty slot, like in the game, until you photograph the electrical box at the Scope Out; click the slot to see how.
+
 ### v0.57.1 (2026-11-20)
 * Job Manager:
   * Change: Money Fronts after Mihai's safe screen: you type the game's „Total daily income” (at the safe, Q); the app keeps the part from your other businesses and adds the three fronts live ($750, $1,500 after 15 missions, $0 at max Heat). Each front at max Heat, the Car Wash included, only takes out its own part.
