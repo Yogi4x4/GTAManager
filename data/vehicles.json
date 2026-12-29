@@ -1894,7 +1894,7 @@
     "garage": "Agency",
     "spot": "-2",
     "notes": "12 homing missiles, bullet-resistant windows, front-facing machine guns",
-    "modified": false,
+    "modified": true,
     "favorite": false,
     "imani": true,
     "hsw": false,
